@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.env
+.pytest_cache/
+
+# Claude Code 개인 설정, 외부에서 받은 스킬(skills-lock.json 으로 복원 가능)
+.claude/settings.local.json
+.claude/skills/

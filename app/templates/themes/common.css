@@ -1,0 +1,46 @@
+/* 시안 공통: 시안별 요소 숨김 + 테마 버튼. 범위 한정(scope) 없이 그대로 쓴다. */
+html[data-theme="2"] .only-1,
+html[data-theme="1"] .only-2 { display: none !important; }
+
+.tm { position: fixed; top: 14px; right: 14px; z-index: 50; font-size: 14px; line-height: 1.4; }
+html[data-theme="1"] .tm { --tm-bg: #f5f0e1; --tm-fg: #2b2a27; --tm-line: #2b2a27; --tm-on: #b23a30; --tm-on-fg: #f7ebd8; }
+html[data-theme="2"] .tm { --tm-bg: #0f1846; --tm-fg: #e6ebff; --tm-line: #a3aee3; --tm-on: #ffd45e; --tm-on-fg: #0f1846; }
+
+.tm summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  padding: 7px 16px;
+  border: 1px solid var(--tm-line);
+  border-radius: 999px;
+  background: var(--tm-bg);
+  color: var(--tm-fg);
+}
+.tm summary::-webkit-details-marker { display: none; }
+
+.tm-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--tm-line);
+  border-radius: 12px;
+  background: var(--tm-bg);
+}
+.tm-menu button {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tm-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.tm-menu button:hover { background: color-mix(in srgb, var(--tm-fg) 12%, transparent); }
+.tm-menu button[aria-pressed="true"] { background: var(--tm-on); color: var(--tm-on-fg); }
+.tm summary:focus-visible, .tm-menu button:focus-visible { outline: 2px solid var(--tm-on); outline-offset: 2px; }

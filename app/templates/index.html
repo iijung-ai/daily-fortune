@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="{{ theme }}">
+<head>
+  <title>오늘의 운세</title>
+  {% include "_head.html" %}
+</head>
+<body>
+  <main class="sheet">
+    <p class="eyebrow only-1">今日運勢</p>
+    <div class="sky-top only-2" aria-hidden="true">
+      <svg viewBox="0 0 180 56" preserveAspectRatio="xMidYMid slice">
+        {% for x, y, r, o in sky.field if y < 56 %}<circle class="dust" cx="{{ x }}" cy="{{ y }}" r="{{ r }}" opacity="{{ o }}"/>{% endfor %}
+        <circle class="dot" cx="150" cy="20" r="1.6"/>
+      </svg>
+    </div>
+    <h1 class="home-title">오늘의 운세</h1>
+    <div class="rule only-1"></div>
+    <p class="home-sub only-2">이름과 생년월일을 알려 주세요.</p>
+    <form class="entry" method="post" action="/result">
+      <label for="name">이름</label>
+      <input id="name" name="name" required maxlength="50" autocomplete="off">
+      <label for="birth">생년월일</label>
+      <input id="birth" type="date" name="birth" required max="{{ today }}">
+      <div class="actions"><button class="btn primary" type="submit">운세 보기</button></div>
+    </form>
+  </main>
+  {% include "_switch.html" %}
+</body>
+</html>

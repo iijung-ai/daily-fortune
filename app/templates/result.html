@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="{{ theme }}">
+<head>
+  <title>오늘의 운세 결과</title>
+  {% include "_head.html" %}
+</head>
+<body>
+  {% set lit = (f.score / 10)|round|int %}
+  {# 두 시안의 마크업을 모두 담고 CSS로 하나만 보여준다 (only-1 / only-2). 그래서 새로고침 없이 테마를 바꿀 수 있다. #}
+  <main class="sheet{% if pdf %} static{% endif %}">
+
+    <!-- 시안1 -->
+    <p class="eyebrow only-1">{{ f.date.year }}. {{ f.date.month }}. {{ f.date.day }}</p>
+    <h1 class="only-1">오늘의 운세</h1>
+    <div class="rule only-1"></div>
+    <p class="who only-1"><strong>{{ f.name }}</strong> 님 · {{ f.birth.year }}년 {{ f.birth.month }}월 {{ f.birth.day }}일생 · {{ f.sign_ko }}</p>
+    <div class="score only-1">
+      <div class="num">{{ f.score }}<small>점</small></div>
+      <div class="meta">
+        <div class="label">총운</div>
+        <div class="bar"><i style="width: {{ f.score }}%"></i></div>
+        <div class="lucky">행운의 숫자<b>{{ f.lucky_number }}</b></div>
+      </div>
+    </div>
+
+    <!-- 시안2 -->
+    <p class="who only-2">
+      <strong>{{ f.name }}</strong> 님<br>
+      {{ f.birth.year }}년 {{ f.birth.month }}월 {{ f.birth.day }}일생<br>
+      {{ f.date.year }}년 {{ f.date.month }}월 {{ f.date.day }}일의 운세
+    </p>
+    <div class="hero only-2">
+      <svg viewBox="0 0 180 100" role="img" aria-label="{{ f.sign_ko }} 별자리">
+        {% for x, y, r, o in sky.field %}<circle class="dust" cx="{{ x }}" cy="{{ y }}" r="{{ r }}" opacity="{{ o }}"/>{% endfor %}
+        <g transform="translate(70 0)">
+          <g class="lines">
+            {% for d in sky.paths %}<path d="{{ d }}" pathLength="1"/>{% endfor %}
+          </g>
+          {% for x, y in sky.points %}
+            {% set big = loop.index0 == sky.bright %}
+            <circle class="halo" style="--i: {{ loop.index0 }}" cx="{{ x }}" cy="{{ y }}" r="{{ 5.2 if big else 3.4 }}"/>
+            <circle class="dot" style="--i: {{ loop.index0 }}" cx="{{ x }}" cy="{{ y }}" r="{{ 2.1 if big else 1.3 }}"/>
+          {% endfor %}
+        </g>
+      </svg>
+      <p class="sign">{{ f.sign_ko }}</p>
+    </div>
+    <div class="gauge only-2" role="img" aria-label="기운 {{ f.score }}점, 별 10개 중 {{ lit }}개">
+      {% for i in range(10) %}
+      <svg viewBox="0 0 12 12" aria-hidden="true"><polygon class="{{ 'on' if i < lit else 'off' }}" points="6,0.8 7.6,4.4 11.5,4.7 8.5,7.2 9.4,11 6,9 2.6,11 3.5,7.2 0.5,4.7 4.4,4.4"/></svg>
+      {% endfor %}
+      <span class="num">{{ f.score }}점</span>
+    </div>
+    <p class="lucky only-2">행운의 숫자<b>{{ f.lucky_number }}</b></p>
+
+    <!-- 공통 -->
+    <p class="message">{{ f.message }}</p>
+
+    <div class="seal only-1">運</div>
+    <p class="foot only-1">오늘도 좋은 하루 되세요</p>
+    <div class="spacer only-2"></div>
+
+    {% if not pdf %}
+    <div class="actions no-print">
+      <form method="post" action="/pdf">
+        <input type="hidden" name="name" value="{{ f.name }}">
+        <input type="hidden" name="birth" value="{{ f.birth }}">
+        <input type="hidden" name="theme" value="{{ theme }}">
+        <button class="btn primary" type="submit">PDF 다운로드</button>
+      </form>
+      <a class="btn" href="/">다시 입력</a>
+    </div>
+    {% endif %}
+  </main>
+  {% if not pdf %}{% include "_switch.html" %}{% endif %}
+</body>
+</html>

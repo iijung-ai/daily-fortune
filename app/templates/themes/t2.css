@@ -1,0 +1,152 @@
+/* 시안2: 새벽 별자리. 화면과 PDF가 함께 쓴다 (템플릿에 인라인으로 include). */
+@page { size: A4; margin: 0; }
+
+:root {
+  --sky: #17235f;
+  --sky-deep: #0f1846;
+  --star: #ffd45e;
+  --text: #e6ebff;
+  --muted: #a3aee3;
+  --line: #3b4a9a;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+
+body {
+  background: var(--sky-deep);
+  color: var(--text);
+  font-family: "IBM Plex Sans KR", "Malgun Gothic", "맑은 고딕", sans-serif;
+  font-weight: 400;
+  line-height: 1.9;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sheet {
+  width: min(210mm, 100%);
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 20mm 18mm 16mm;
+  background: var(--sky);
+  display: flex;
+  flex-direction: column;
+}
+
+.display { font-family: "Hahmlet", "Batang", "바탕", serif; }
+
+/* 상단: 이름과 생년월일 */
+.who { margin: 0; font-size: 15px; line-height: 1.7; color: var(--muted); }
+.who strong { color: var(--text); font-weight: 500; font-size: 17px; }
+
+/* 별자리 */
+.hero { position: relative; margin: 6mm -4mm 0; }
+.hero svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sign {
+  position: absolute;
+  left: 4mm;
+  bottom: 2mm;
+  margin: 0;
+  font-family: "Hahmlet", "Batang", "바탕", serif;
+  font-weight: 700;
+  font-size: 56px;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+}
+
+.lines path { fill: none; stroke: var(--muted); stroke-width: .28; stroke-linecap: round; stroke-linejoin: round; }
+.halo { fill: var(--star); opacity: .16; }
+.dot { fill: var(--star); }
+.dust { fill: var(--text); }
+
+/* 점수: 별 10개 눈금 */
+.gauge { display: flex; align-items: center; gap: 4px; margin: 9mm 0 0; }
+.gauge svg { width: 22px; height: 22px; }
+.gauge .on { fill: var(--star); stroke: var(--star); }
+.gauge .off { fill: none; stroke: var(--line); }
+.gauge svg path, .gauge svg polygon { stroke-width: 1; stroke-linejoin: round; }
+.gauge .num { margin-left: 10px; font-family: "Hahmlet", serif; font-weight: 600; font-size: 22px; }
+
+.lucky { margin: 2mm 0 0; font-size: 15px; color: var(--muted); }
+.lucky b { font-family: "Hahmlet", serif; font-weight: 700; font-size: 22px; color: var(--star); margin-left: 6px; }
+
+.message {
+  margin: 9mm 0 0;
+  padding-top: 8mm;
+  border-top: 1px solid var(--line);
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 2.05;
+  font-weight: 300;
+  word-break: keep-all;
+}
+
+.spacer { flex: 1; }
+
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12mm; }
+.actions form { margin: 0; }
+
+.btn {
+  display: inline-block;
+  padding: 11px 24px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--text); }
+.btn.primary { background: var(--star); border-color: var(--star); color: var(--sky-deep); }
+.btn.primary:hover { filter: brightness(.94); }
+.btn:focus-visible, input:focus-visible { outline: 2px solid var(--star); outline-offset: 3px; }
+
+/* 입력 화면 */
+.home-title { font-family: "Hahmlet", serif; font-weight: 700; font-size: 52px; line-height: 1.2; letter-spacing: -.02em; margin: 0; }
+.home-sub { margin: 4mm 0 0; color: var(--muted); font-size: 16px; }
+.sky-top { margin: -8mm -4mm 0; }
+form.entry { margin-top: 12mm; max-width: 96mm; }
+form.entry label { display: block; font-size: 14px; color: var(--muted); margin: 8mm 0 0; }
+form.entry input {
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--muted);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 20px;
+  border-radius: 0;
+  color-scheme: dark;
+}
+form.entry input:focus { border-bottom-color: var(--star); outline: none; }
+form.entry input:focus-visible { outline: none; border-bottom: 2px solid var(--star); }
+form.entry .actions { margin-top: 12mm; }
+
+/* 로드될 때 한 번: 별자리 선이 그려지고, 이어서 별이 켜진다 (PDF·움직임 줄이기 설정에서는 끔) */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet:not(.static) .lines path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: draw 1.4s ease-out .3s forwards;
+  }
+  .sheet:not(.static) .halo,
+  .sheet:not(.static) .dot { opacity: 0; animation: light .6s ease-out forwards; animation-delay: calc(.5s + var(--i) * .22s); }
+  .sheet:not(.static) .halo { --o: .16; }
+  .sheet:not(.static) .dot { --o: 1; }
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes light { to { opacity: var(--o); } }
+
+@media (max-width: 600px) {
+  .sheet { padding: 12mm 6mm; }
+  .sign { font-size: 38px; }
+  .home-title { font-size: 40px; }
+  .message { font-size: 16px; }
+}
+
+@media print { .no-print { display: none !important; } }

@@ -1,0 +1,12 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=IBM+Plex+Sans+KR:wght@300;400;500&family=Noto+Serif+KR:wght@400;600&display=swap" rel="stylesheet">
+{% if not pdf %}<script>try{var t=localStorage.getItem("theme");if(t==="1"||t==="2")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>{% endif %}
+{#- 시안별 CSS는 html[data-theme] 아래로 한정해 한 페이지에 함께 싣는다. PDF는 인라인 CSS만 읽을 수 있어 외부 파일로 분리하면 안 된다. #}
+<style>
+{% filter scope('html[data-theme="1"]') %}{% include "themes/t1.css" %}{% endfilter %}
+{% filter scope('html[data-theme="2"]') %}{% include "themes/t2.css" %}{% endfilter %}
+{% include "themes/common.css" %}
+</style>
