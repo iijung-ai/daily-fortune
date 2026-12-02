@@ -17,15 +17,16 @@
 
 ## 실행
 
-Python 3.15 (Windows 11)에서 개발하고 테스트했습니다. 다른 버전은 확인하지 않았습니다 (`X | None` 타입 표기를 써서 3.10 이상은 필요합니다). 아래는 Windows 기준입니다.
+[uv](https://docs.astral.sh/uv/)로 실행합니다. Python 3.15에서 개발했고, `uv`가 고른 Python 3.12에서도 설치부터 테스트까지 통과하는 것을 확인했습니다 (Windows 11). 다른 버전은 확인하지 않았습니다 (`X | None` 타입 표기를 써서 3.10 이상은 필요합니다).
 
 ```bash
-python -m venv .venv
-.venv\Scripts\activate            # macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-python -m playwright install chromium    # 최초 1회. PDF 생성에 쓰는 브라우저
-uvicorn app.main:app --reload
+uv venv                                          # .venv 가상환경 생성
+uv pip install -r requirements.txt
+uv run python -m playwright install chromium     # 최초 1회. PDF 생성에 쓰는 브라우저
+uv run uvicorn app.main:app --reload
 ```
+
+`uv run` 은 `.venv` 를 알아서 쓰므로 가상환경을 직접 활성화할 필요가 없습니다.
 
 브라우저에서 http://127.0.0.1:8000 을 엽니다. API 키나 `.env` 설정은 필요 없습니다.
 
@@ -34,8 +35,10 @@ uvicorn app.main:app --reload
 ### 테스트
 
 ```bash
-pytest
+uv run python -m pytest
 ```
+
+`pytest` 만 실행하면 프로젝트 폴더가 import 경로에 없어 `No module named 'app'` 오류가 납니다. 반드시 `python -m pytest` 로 실행하세요.
 
 테스트는 외부 API를 호출하지 않습니다 (`tests/conftest.py` 가 막아 둡니다).
 

@@ -18,13 +18,15 @@ FastAPI 기반 "오늘의 운세" 웹 페이지. 운세 문장은 외부 무료 
 ## 명령어
 
 ```
-python -m venv .venv && .venv\Scripts\activate     # Windows
-pip install -r requirements.txt
-python -m playwright install chromium               # 최초 1회, PDF 생성에 필요
-uvicorn app.main:app --reload --reload-include "*.html" --reload-include "*.css"   # http://127.0.0.1:8000 (기본 --reload 는 .py 만 감시)
-pytest                                              # 전체 테스트
-pytest tests/test_app.py::test_pdf_download         # 단일 테스트
+uv venv && uv pip install -r requirements.txt       # 의존성은 requirements.txt 하나 (pyproject 없음)
+uv run python -m playwright install chromium        # 최초 1회, PDF 생성에 필요
+uv run uvicorn app.main:app --reload --reload-include "*.html" --reload-include "*.css"   # http://127.0.0.1:8000 (기본 --reload 는 .py 만 감시)
+uv run python -m pytest                             # 전체 테스트
+uv run python -m pytest tests/test_app.py::test_pdf_download   # 단일 테스트
 ```
+
+- `pytest` 를 직접 실행하면 `No module named 'app'` 으로 실패한다 (루트가 import 경로에 없다). 항상 `python -m pytest`.
+- `uv run` 은 `.venv` 를 자동으로 쓰므로 활성화가 필요 없다.
 
 린트 도구는 아직 없다.
 
